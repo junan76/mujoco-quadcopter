@@ -35,3 +35,21 @@ uv run --locked --extra cpp python -m unittest discover -s tests -v
 
 生成的扩展位于 `build/`，不随 Python 包自动安装。纯 C++ 控制器和混控可直接
 使用 `cpp/include/` 接口；示例的 C++ 控制链输入估计状态，输出四路电机转速。
+
+手飞功能正在开发中，尚未通过完整的真实遥控器手飞验收。Linux 遥控器的
+四个摇杆通道需暴露为 evdev 绝对轴；解锁和模式开关可为轴或按键。使用独立
+交互程序识别并保存绑定，按提示保持指定位置并按回车：
+
+```bash
+uv sync --locked --extra input
+uv run --locked --extra input python tools/calibrate_rc.py --list
+uv run --locked --extra input python tools/calibrate_rc.py /dev/input/eventN configs/rc_custom.yaml
+uv run --locked --extra input python tools/calibrate_rc.py --check /dev/input/eventN configs/rc_custom.yaml
+uv run --locked --extra input python examples/manual_flight.py --device /dev/input/eventN --mapping configs/rc_custom.yaml
+```
+
+启动后先关闭解锁开关、将油门降至最低，再打开开关解锁；`R` 键复位。
+`--check` 可实时检查绑定，按 Ctrl+C 退出。标定结果可重复使用，程序不会覆盖已有文件；更换设备或发射机通道配置后需
+重新标定。手飞默认使用低动力入门机型；设备路径可选择 `/dev/input/by-id/`
+下的稳定链接。设备访问可能需要系统授予相应权限。当前已知限制见
+`docs/notes/m5-progress.md`。

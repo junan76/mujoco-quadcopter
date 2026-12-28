@@ -5,6 +5,13 @@
       <!-- 质量与惯量为设计文档的经验占位值；机体系前、左、上。 -->
       <inertial pos="0 0 0" mass="0.65" diaginertia="0.003 0.003 0.005"/>
       <geom type="box" size="0.07 0.04 0.015" rgba="0.2 0.2 0.25 1"/>
+      <!-- 以下仅为可视外形，不参与碰撞或惯量计算。红色表示机头方向。 -->
+      <geom type="capsule" fromto="-0.0777817 -0.0777817 0 0.0777817 0.0777817 0" size="0.004" contype="0" conaffinity="0" mass="0" rgba="0.2 0.2 0.25 1"/>
+      <geom type="capsule" fromto="-0.0777817 0.0777817 0 0.0777817 -0.0777817 0" size="0.004" contype="0" conaffinity="0" mass="0" rgba="0.2 0.2 0.25 1"/>
+      <geom type="cylinder" pos="0.0777817 -0.0777817 0" size="0.055 0.002" contype="0" conaffinity="0" mass="0" rgba="0.8 0.2 0.2 0.7"/>
+      <geom type="cylinder" pos="0.0777817 0.0777817 0" size="0.055 0.002" contype="0" conaffinity="0" mass="0" rgba="0.8 0.2 0.2 0.7"/>
+      <geom type="cylinder" pos="-0.0777817 -0.0777817 0" size="0.055 0.002" contype="0" conaffinity="0" mass="0" rgba="0.2 0.2 0.25 0.7"/>
+      <geom type="cylinder" pos="-0.0777817 0.0777817 0" size="0.055 0.002" contype="0" conaffinity="0" mass="0" rgba="0.2 0.2 0.25 0.7"/>
       <site name="imu" pos="0 0 0" size="0.003"/>
       <!-- 220 mm 对角轴距的 X 型布局，Betaflight 电机 1–4。 -->
       <site name="motor1" pos="-0.0777817 -0.0777817 0" size="0.005"/>

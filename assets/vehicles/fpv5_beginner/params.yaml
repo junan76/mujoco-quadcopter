@@ -1,0 +1,14 @@
+# 来源：docs/design.md 中的经验占位值，不是实测数据。
+body: drone
+max_thrust: 3.0        # N，训练用占位值；其余参数沿用默认 fpv5
+torque_to_thrust: 0.014 # m
+time_constant: 0.03    # s
+# 标准大气近似（世界系零高度视为海平面），适用约 -500 至 11000 m。
+# https://www.weather.gov/media/nws/IHC2022/HDOB_Standardization_IHC.pdf
+barometer: {sea_level_pa: 101325.0, scale_height_m: 44331.0, exponent: 5.255883}
+# 俯视时默认 props-in：反扭矩方向沿机体 z，正号逆时针。
+motors:
+  - {site: motor1, reaction_sign: 1}
+  - {site: motor2, reaction_sign: -1}
+  - {site: motor3, reaction_sign: -1}
+  - {site: motor4, reaction_sign: 1}

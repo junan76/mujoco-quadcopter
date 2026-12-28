@@ -1,0 +1,9 @@
+<mujoco model="obstacles">
+  <option timestep="0.00025" gravity="0 0 -9.81"/>
+  <worldbody>
+    <geom name="ground" type="plane" size="20 20 0.1" rgba="0.3 0.35 0.3 1"/>
+    <!-- 尺寸与位置为演示占位值，单位 m。 -->
+    <geom name="pillar1" type="box" pos="3 1 0.75" size="0.12 0.12 0.75" rgba="0.8 0.35 0.15 1"/>
+    <geom name="pillar2" type="box" pos="5 -1 0.75" size="0.12 0.12 0.75" rgba="0.8 0.35 0.15 1"/>
+  </worldbody>
+</mujoco>

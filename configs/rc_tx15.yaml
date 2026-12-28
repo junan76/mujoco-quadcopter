@@ -1,0 +1,36 @@
+roll:
+  code: 0
+  min: 5
+  center: 1028
+  max: 2048
+  reverse: false
+pitch:
+  code: 1
+  min: 6
+  center: 1033
+  max: 2042
+  reverse: false
+yaw:
+  code: 3
+  min: 5
+  center: 1017
+  max: 2042
+  reverse: true
+throttle:
+  code: 2
+  min: 0
+  center: 1024.0
+  max: 2048
+  reverse: false
+arm:
+  code: 4
+  min: 0
+  center: 1024.0
+  max: 2048
+  reverse: false
+mode:
+  code: 5
+  min: 0
+  center: 512.0
+  max: 1024
+  reverse: true
