@@ -1,0 +1,20 @@
+# 以下为用于验证的占位值，不是实测传感器规格。
+seed: 42
+gyro:
+  noise_std: 0.001 # rad/s，每次采样标准差
+  bias: [0.0001, -0.0001, 0.0001] # rad/s
+  drift_std: 0.000002 # rad/s/sqrt(s)，零偏随机游走
+  limit: 34.9 # rad/s，占位量程
+  delay_samples: 1 # 2 kHz 采样周期
+accelerometer:
+  noise_std: 0.02 # m/s²，每次采样标准差
+  bias: [0.005, -0.005, 0.01] # m/s²
+  vibration_amplitude: 0.01 # m/s²，占位正弦振动
+  vibration_frequency: 100.0 # Hz
+  limit: 156.96 # m/s²，占位量程
+  delay_samples: 1
+barometer:
+  noise_std: 0.3 # Pa，每次采样标准差
+  bias: 0.0 # Pa
+  drift_std: 0.001 # Pa/sqrt(s)，随机游走
+  delay_samples: 1 # 50 Hz 采样周期

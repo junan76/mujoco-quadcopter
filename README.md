@@ -1,6 +1,6 @@
-# MuJoCo 无人机仿真（M2）
+# MuJoCo 无人机仿真（M3）
 
-当前提供固定步长、无界面四旋翼动力学原型和真值模式悬停示例；参数是经验占位值，不代表真机。
+当前提供固定步长、无界面四旋翼动力学原型以及真值和带噪传感器悬停示例；参数是经验占位值，不代表真机。
 目前支持 Linux；已在 Python 3.12、MuJoCo 4.2.0 下验证。参数来自设计文档，
 不代表实测数据。电机模型的假设和局限见 `docs/notes/`。
 
@@ -10,6 +10,7 @@
 uv sync --locked
 uv run --locked dronesim --seconds 1 --throttle 0.365
 uv run --locked python examples/hover.py --seconds 30
+uv run --locked python examples/noisy_hover.py --seconds 30
 uv run --locked python -m unittest discover -s tests -v
 ```
 
@@ -20,3 +21,5 @@ uv run --locked python -m unittest discover -s tests -v
 
 悬停示例明确使用 MuJoCo 真值调试，不能代表真实传感器条件下的控制效果；
 控制器只稳定高度和姿态，没有水平位置控制。参数见 `configs/hover.yaml`。
+带噪示例的传感器参数为可复现的测试占位值，并非真实硬件规格；没有磁力计时
+偏航依赖陀螺仪积分，会长期漂移。见 `docs/notes/m3-sensors.md`。

@@ -1,0 +1,7 @@
+# 真值之外的互补滤波示例参数，仅适用于低动态悬停。
+attitude_correction: 0.5 # 1/s
+altitude_correction: 10.0 # 1/s
+vertical_velocity_correction: 25.0 # 1/s²
+sea_level_pa: 101325.0
+scale_height_m: 44331.0
+exponent: 5.255883
