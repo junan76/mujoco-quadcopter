@@ -1,0 +1,10 @@
+# 示例调参，非真实飞控参数；归一化控制量，适用于默认 fpv5 配置。
+hover_thrust: 0.13284375  # 0.65 kg * 9.81 m/s² / (4 * 12 N)
+altitude_p: 0.04
+altitude_d: 0.03
+attitude_p: [0.08, 0.08, 0.05]
+rate_d: [0.025, 0.025, 0.02]
+min_vertical_component: 0.3
+frequency: 500  # Hz，姿态控制示例
+imu_frequency: 2000  # Hz
+barometer_frequency: 50  # Hz

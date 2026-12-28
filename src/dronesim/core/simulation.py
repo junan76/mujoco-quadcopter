@@ -15,6 +15,7 @@ class Simulation:
         vehicle, scene = Path(vehicle), Path(scene)
         with (vehicle / "params.yaml").open(encoding="utf-8") as f:
             params = yaml.safe_load(f)
+        self.params = params
         spec = mujoco.MjSpec.from_file(str(scene))
         child = mujoco.MjSpec.from_file(str(vehicle / "model.xml"))
         prefix = "vehicle/"
