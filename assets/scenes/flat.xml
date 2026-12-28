@@ -1,0 +1,6 @@
+<mujoco model="flat">
+  <option timestep="0.00025" gravity="0 0 -9.81"/>
+  <worldbody>
+    <geom name="ground" type="plane" size="20 20 0.1"/>
+  </worldbody>
+</mujoco>

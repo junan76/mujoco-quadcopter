@@ -1,0 +1,19 @@
+[build-system]
+requires = ["uv_build>=0.13.14,<0.14"]
+build-backend = "uv_build"
+
+[project]
+name = "dronesim"
+version = "0.1.0"
+description = "基于 MuJoCo 的无人机仿真平台"
+readme = "README.md"
+requires-python = ">=3.12,<3.13"
+license-files = ["LICENSE"]
+dependencies = [
+    "mujoco>=4.2.0,<4.3",
+    "numpy>=2.5.5,<3",
+    "pyyaml>=6.0.5,<7",
+]
+
+[project.scripts]
+dronesim = "dronesim.__main__:main"

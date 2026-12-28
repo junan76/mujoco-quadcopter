@@ -1,0 +1,11 @@
+# 来源：docs/design.md 中的经验占位值，不是实测数据。
+body: drone
+max_thrust: 12.0       # N
+torque_to_thrust: 0.014 # m
+time_constant: 0.03    # s
+# 俯视时默认 props-in：反扭矩方向沿机体 z，正号逆时针。
+motors:
+  - {site: motor1, reaction_sign: 1}
+  - {site: motor2, reaction_sign: -1}
+  - {site: motor3, reaction_sign: -1}
+  - {site: motor4, reaction_sign: 1}
