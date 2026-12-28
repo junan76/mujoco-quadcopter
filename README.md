@@ -1,4 +1,4 @@
-# MuJoCo 无人机仿真（M3）
+# MuJoCo 无人机仿真（M4）
 
 当前提供固定步长、无界面四旋翼动力学原型以及真值和带噪传感器悬停示例；参数是经验占位值，不代表真机。
 目前支持 Linux；已在 Python 3.12、MuJoCo 4.2.0 下验证。参数来自设计文档，
@@ -23,3 +23,15 @@ uv run --locked python -m unittest discover -s tests -v
 控制器只稳定高度和姿态，没有水平位置控制。参数见 `configs/hover.yaml`。
 带噪示例的传感器参数为可复现的测试占位值，并非真实硬件规格；没有磁力计时
 偏航依赖陀螺仪积分，会长期漂移。见 `docs/notes/m3-sensors.md`。
+
+C++ 控制示例需要 Linux C++17 编译器和可选的 pybind11 依赖：
+
+```bash
+uv sync --locked --extra cpp
+uv run --locked --extra cpp python tools/build_cpp.py
+uv run --locked --extra cpp python examples/cpp_hover.py --seconds 30
+uv run --locked --extra cpp python -m unittest discover -s tests -v
+```
+
+生成的扩展位于 `build/`，不随 Python 包自动安装。纯 C++ 控制器和混控可直接
+使用 `cpp/include/` 接口；示例的 C++ 控制链输入估计状态，输出四路电机转速。
