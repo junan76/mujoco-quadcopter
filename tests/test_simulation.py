@@ -15,6 +15,19 @@ def simulation():
 
 
 class SimulationTests(unittest.TestCase):
+    def test_reset_restores_physics_and_motor_state(self):
+        sim = simulation()
+        for _ in range(200):
+            sim.step([1] * 4)
+        self.assertGreater(sim.motors[0].speed, 0)
+        self.assertGreater(sim.data.time, 0)
+        sim.reset()
+        self.assertEqual(sim.data.time, 0)
+        np.testing.assert_allclose(sim.data.qpos, sim.model.qpos0)
+        np.testing.assert_allclose(sim.data.qvel, 0)
+        np.testing.assert_allclose(sim.data.qfrc_applied, 0)
+        self.assertTrue(all(motor.speed == 0 for motor in sim.motors))
+
     def test_hover_with_equilibrium_motors(self):
         sim = simulation()
         speed = math.sqrt(sim.model.body_mass[sim.body] * abs(sim.model.opt.gravity[2]) / (4 * 12))

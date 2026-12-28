@@ -48,8 +48,12 @@ uv run --locked --extra input python tools/calibrate_rc.py --check /dev/input/ev
 uv run --locked --extra input python examples/manual_flight.py --device /dev/input/eventN --mapping configs/rc_custom.yaml
 ```
 
-启动后先关闭解锁开关、将油门降至最低，再打开开关解锁；`R` 键复位。
+启动后先关闭解锁开关、将油门降至最低，再打开开关解锁；`R` 键复位，
+`V` 键在跟随和机头视角之间切换，也可用 `--camera fpv` 从机头视角启动。
 `--check` 可实时检查绑定，按 Ctrl+C 退出。标定结果可重复使用，程序不会覆盖已有文件；更换设备或发射机通道配置后需
 重新标定。手飞默认使用低动力入门机型；设备路径可选择 `/dev/input/by-id/`
 下的稳定链接。设备访问可能需要系统授予相应权限。当前已知限制见
 `docs/notes/m5-progress.md`。
+
+手飞默认无风；可在 `configs/manual.yaml` 修改世界系恒定风速。机身阻力
+使用机型 YAML 中的占位参数，其适用范围见 `docs/notes/aerodynamics.md`。

@@ -3,6 +3,9 @@ body: drone
 max_thrust: 3.0        # N，训练用占位值；其余参数沿用默认 fpv5
 torque_to_thrust: 0.014 # m
 time_constant: 0.03    # s
+# 标准海平面密度；Cd*A 为未经实测的各向同性演示占位值。
+# 密度来源：https://ntrs.nasa.gov/api/citations/20060053240/downloads/20060053240.pdf
+aerodynamics: {air_density: 1.225, drag_area: 0.01} # kg/m³, m²
 # 标准大气近似（世界系零高度视为海平面），适用约 -500 至 11000 m。
 # https://www.weather.gov/media/nws/IHC2022/HDOB_Standardization_IHC.pdf
 barometer: {sea_level_pa: 101325.0, scale_height_m: 44331.0, exponent: 5.255883}

@@ -8,3 +8,4 @@ control_frequency: 500
 input_frequency: 150
 view_frequency: 60
 start_height: 0.03 # m，默认 fpv5 起始高度；机型几何为简化占位
+wind_world: [0.0, 0.0, 0.0] # m/s，世界系恒定风速，默认无风

@@ -17,6 +17,7 @@ from dronesim.input.commands import ArmingGate
 from dronesim.input.evdev_input import EvdevInput
 from dronesim.sensors.ideal import IdealSensors
 from dronesim.sensors.noise import NoisySensors
+from dronesim.view.camera import set_camera
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -38,12 +39,13 @@ def main():
     parser.add_argument("--vehicle", type=Path, default=ROOT / "assets/vehicles/fpv5_beginner")
     parser.add_argument("--scene", type=Path, default=ROOT / "assets/scenes/obstacles.xml")
     parser.add_argument("--telemetry", action="store_true", help="每秒输出位置及遥控状态，供验收使用")
+    parser.add_argument("--camera", choices=("follow", "fpv"), default="follow", help="启动时的视角")
     args = parser.parse_args()
     manual = load(ROOT / "configs/manual.yaml")
     sample_config = load(ROOT / "configs/hover.yaml")
     sensor_cfg = load(ROOT / "configs/sensors.yaml")
     estimator_cfg = load(ROOT / "configs/estimator.yaml")
-    sim = Simulation(args.vehicle, args.scene)
+    sim = Simulation(args.vehicle, args.scene, wind_world=manual["wind_world"])
     joint_id = sim.model.body_jntadr[sim.body]
     if joint_id < 0 or sim.model.jnt_type[joint_id] != mujoco.mjtJoint.mjJNT_FREE:
         raise ValueError("手飞示例需要机体自由关节")
@@ -57,6 +59,13 @@ def main():
     controller = ManualController(manual)
     mixer = QuadMixer(sim.model.site_pos[sim.sites] - sim.model.body_ipos[sim.body], sim.signs)
     reset_requested = threading.Event()
+    camera_requested = threading.Event()
+
+    def key_callback(key):
+        if key == 82:  # R：复位
+            reset_requested.set()
+        elif key == 86:  # V：切换视角
+            camera_requested.set()
 
     def reset_filter():
         return ComplementaryEstimator(estimator_cfg), NoisySensors(sensor_cfg), ArmingGate(manual["arm_throttle_limit"])
@@ -68,20 +77,28 @@ def main():
     start = time.monotonic()
     step = sim.model.opt.timestep
     viewer_started = False
-    print("启动后请先关闭解锁开关、将油门降至最低，再打开解锁开关。R 键复位。")
+    print("启动后请先关闭解锁开关、将油门降至最低，再打开解锁开关。R 键复位，V 键切换视角。")
     try:
-        with mujoco.viewer.launch_passive(sim.model, sim.data,
-                                           key_callback=lambda key: reset_requested.set() if key == 82 else None) as viewer:
+        with mujoco.viewer.launch_passive(sim.model, sim.data, key_callback=key_callback) as viewer:
             viewer_started = True
-            viewer.cam.type = mujoco.mjtCamera.mjCAMERA_TRACKING
-            viewer.cam.trackbodyid = sim.body
+            camera_mode = args.camera
+            with viewer.lock():
+                set_camera(viewer.cam, sim.model, sim.body, camera_mode)
             while viewer.is_running():
+                if camera_requested.is_set():
+                    next_mode = "fpv" if camera_mode == "follow" else "follow"
+                    try:
+                        with viewer.lock():
+                            set_camera(viewer.cam, sim.model, sim.body, next_mode)
+                        camera_mode = next_mode
+                        print(f"当前视角: {camera_mode}", flush=True)
+                    except ValueError as exc:
+                        print(f"切换视角失败: {exc}", flush=True)
+                    camera_requested.clear()
                 if reset_requested.is_set():
                     with viewer.lock():
-                        mujoco.mj_resetData(sim.model, sim.data)
+                        sim.reset()
                         sim.data.qpos[altitude_index] = manual["start_height"]
-                        for motor in sim.motors:
-                            motor.speed = 0
                     estimator, noisy, gate = reset_filter()
                     command = reading = None
                     throttles = (0.0,) * 4

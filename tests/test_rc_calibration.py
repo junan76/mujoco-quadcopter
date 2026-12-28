@@ -67,6 +67,32 @@ class CalibrationTests(unittest.TestCase):
             self.assertTrue(device.read().arm)
             device.close()
 
+    def test_event_overflow_is_reported_for_disarming(self):
+        try:
+            from evdev import ecodes
+            from dronesim.input.evdev_input import EvdevInput
+        except ImportError:
+            self.skipTest("需要 input 可选依赖")
+        from types import SimpleNamespace
+
+        class FakeDevice:
+            def capabilities(self):
+                return {}
+            def absinfo(self, code):
+                return SimpleNamespace(value=0)
+            def read(self):
+                return [SimpleNamespace(type=ecodes.EV_SYN, code=ecodes.SYN_DROPPED, value=0)]
+            def close(self):
+                pass
+
+        axis = {"code": 0, "min": 0, "center": 50, "max": 100}
+        mapping = {name: dict(axis) for name in ("roll", "pitch", "yaw", "throttle", "arm", "mode")}
+        with patch("dronesim.input.evdev_input.InputDevice", return_value=FakeDevice()):
+            device = EvdevInput("fake", mapping)
+            with self.assertRaises(OSError):
+                device.read()
+            device.close()
+
     def test_interactive_program_saves_reusable_mapping(self):
         try:
             from evdev import ecodes

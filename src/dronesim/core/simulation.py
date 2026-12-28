@@ -8,14 +8,19 @@ import numpy as np
 import yaml
 
 from dronesim.dynamics.motor import Motor
+from dronesim.dynamics.aerodynamics import BodyDrag
 
 
 class Simulation:
-    def __init__(self, vehicle: Path, scene: Path):
+    def __init__(self, vehicle: Path, scene: Path, *, wind_world=None):
         vehicle, scene = Path(vehicle), Path(scene)
         with (vehicle / "params.yaml").open(encoding="utf-8") as f:
             params = yaml.safe_load(f)
         self.params = params
+        if wind_world is None:
+            wind_world = (0.0, 0.0, 0.0)  # 未指定风时的中性条件。
+        self.drag = BodyDrag(params["aerodynamics"]["air_density"],
+                             params["aerodynamics"]["drag_area"], wind_world)
         spec = mujoco.MjSpec.from_file(str(scene))
         child = mujoco.MjSpec.from_file(str(vehicle / "model.xml"))
         prefix = "vehicle/"
@@ -41,6 +46,13 @@ class Simulation:
             self.signs.append(motor["reaction_sign"])
         mujoco.mj_forward(self.model, self.data)
 
+    def reset(self):
+        """恢复 MJCF 初始状态，并清除电机内部转速。"""
+        mujoco.mj_resetData(self.model, self.data)
+        for motor in self.motors:
+            motor.speed = 0.0
+        mujoco.mj_forward(self.model, self.data)
+
     def step(self, throttles):
         if len(throttles) != 4:
             raise ValueError("需要四路油门")
@@ -50,6 +62,14 @@ class Simulation:
         mujoco.mj_forward(self.model, self.data)
         axis = self.data.xmat[self.body].reshape(3, 3)[:, 2].copy()
         self.data.qfrc_applied[:] = 0
+        # 机体原点速度换算为质心速度；mj_objectVelocity 的输出为角速度、线速度。
+        velocity = np.zeros(6)
+        mujoco.mj_objectVelocity(self.model, self.data, mujoco.mjtObj.mjOBJ_BODY,
+                                 self.body, velocity, 0)
+        com_velocity = velocity[3:] + np.cross(velocity[:3], self.data.xipos[self.body] - self.data.xpos[self.body])
+        drag_force = self.drag.force(com_velocity)
+        mujoco.mj_applyFT(self.model, self.data, drag_force, np.zeros(3), self.data.xipos[self.body],
+                          self.body, self.data.qfrc_applied)
         for motor, site, sign, throttle in zip(self.motors, self.sites, self.signs, throttles):
             # 使用步长开始时的转速施力，随后积分到步长末尾。
             mujoco.mj_applyFT(self.model, self.data, axis * motor.thrust,

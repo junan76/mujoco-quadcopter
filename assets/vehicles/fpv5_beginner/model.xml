@@ -13,6 +13,8 @@
       <geom type="cylinder" pos="-0.0777817 -0.0777817 0" size="0.055 0.002" contype="0" conaffinity="0" mass="0" rgba="0.2 0.2 0.25 0.7"/>
       <geom type="cylinder" pos="-0.0777817 0.0777817 0" size="0.055 0.002" contype="0" conaffinity="0" mass="0" rgba="0.2 0.2 0.25 0.7"/>
       <site name="imu" pos="0 0 0" size="0.003"/>
+      <!-- MuJoCo 相机沿局部 -Z 看、+Y 朝上；机体前、左、上，对应相机向右 -Y、向上 +Z。 -->
+      <camera name="fpv" pos="0.075 0 0.02" xyaxes="0 -1 0 0 0 1" fovy="75"/>
       <!-- 220 mm 对角轴距的 X 型布局，Betaflight 电机 1–4。 -->
       <site name="motor1" pos="-0.0777817 -0.0777817 0" size="0.005"/>
       <site name="motor2" pos="0.0777817 -0.0777817 0" size="0.005"/>
